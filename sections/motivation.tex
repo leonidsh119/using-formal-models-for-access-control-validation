@@ -1,0 +1,20 @@
+The motivation for choosing this topic for the seminar work was a desire to create a contribution from my field of research to my field of professional experience.
+
+During professional career as a Software and System Architect I spent a six years in Cisco Systems, Inc. leading an architecture of a next generation of a cloud-based Network Access Control system that will lated become an integrated part on Meraki solution. This system was intended to become a modern, more flexible and SaaS-oriented alternative to the existing on-premise focused CISCO ISE (Identity Service Engine) which development I was also partially involved. 
+
+Major part of functionality of the above systems related to operation with policies of different kinds. The most known among them are:
+- Authentication Policy - declares rules set for selection of Identity Providers and Authentication Protocols to identify a principle
+- Authorization Policy - declares rules set to determine identity permissions
+- NACL (Network Access Control List) - set of rules specific to a network device specifying the permitted traffic through this network element.
+
+As part of the system design I had to review and evaluate various policy management ecosystems. The most known among them are OPA and XACML. Some ecosystems better matched our needs than others but there are still some principal issues that neither of them could resolve completely.
+
+Problem 1: Scalability. Policies are created by people and being updated on-demand along the time. When an an organization or system grows, the tendency is to add more rules. In practice, policy has limits. When speaking about network devices, it's a hard limit: most devices can't handle more than specified amount of rules. For more software-based policy engines, the limit is not literal, but rather appears in performance degradation when evaluation of exploded policies. 
+
+Problem 2: Uncertainty: Each rule's scope is multi-dimensional. For example: effect, principle, subject, action. Another example (for NACL rules) is: source, destination, protocol, port. Each rule applies to a subset of values in each dimension. Different rules may overlap in different dimensions creating redundancies or conflicts. Detection of such overlaps and collisions in large or distributed policy sets becomes a very complex task if even possible. 
+
+Problem 3: Fragility. The rules make effect as combination. When adding or changing a rule in a policy it may be easy to overlook some unintended side effect of the change. The policy administrator requires to have a complete awareness on all the policy rules as well as on the intent assumed on the policy. When the policy set is hierarchical and distributed, this becomes human-impossible mission.
+
+Consider now that our policy is defined in formal language such as Alloy or Z. With a relatively small amount of checks it is possible to clearly and completely define the policy intent and with model checker it we can validate and formally prove the policy correctness against this intent. When such correctness is broken, the checker will provide a counterexample that allow finding the root cause of the problem and fixing it.
+
+Choosing this topic for a seminar work I wanted to make a survey of the what efforts are currently made in the industry and academy to apply the formal models approach on validation of any kind of security and access policies and what is the next step that could be done in order to improve this synergy

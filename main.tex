@@ -3,7 +3,7 @@
 %  Open University of Israel, Department of Computer Science
 %  Compiler: pdfLaTeX (Overleaf default)  ·  Bibliography: BibTeX, abbrv
 % =====================================================================
-\documentclass[12pt,a4paper,oneside]{report}
+\documentclass[12pt,a4paper,oneside]{article}
 
 % ---------- Encoding & fonts ----------
 \usepackage[T1]{fontenc}
@@ -23,6 +23,7 @@
 
 % ---------- Tables, figures, listings ----------
 \usepackage{graphicx}
+\usepackage{subfiles}
 \graphicspath{{figures/}}
 \usepackage{booktabs}
 \usepackage{tabularx}
@@ -32,6 +33,8 @@
 \usepackage{pdflscape}  % landscape pages, if a table needs one
 \usepackage{caption}
 \usepackage{listings}
+\setlength{\marginparwidth}{2cm}
+\usepackage{todonotes}
 \lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,columns=fullflexible}
 
 % ---------- Diagrams ----------
@@ -39,13 +42,13 @@
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
 
 % ---------- Theorem-like environments ----------
-\theoremstyle{definition}
-\newtheorem{definition}{Definition}[chapter]
-\newtheorem{example}{Example}[chapter]
-\theoremstyle{plain}
-\newtheorem{proposition}{Proposition}[chapter]
-\theoremstyle{remark}
-\newtheorem*{remark}{Remark}
+% \theoremstyle{definition}
+% \newtheorem{definition}{Definition}[chapter]
+% \newtheorem{example}{Example}[chapter]
+% \theoremstyle{plain}
+% \newtheorem{proposition}{Proposition}[chapter]
+% \theoremstyle{remark}
+% \newtheorem*{remark}{Remark}
 
 % ---------- Project macros ----------
 \input{macros}
@@ -59,39 +62,80 @@
 \drafttrue
 \newcommand{\draftnote}[1]{\ifdraft\par\noindent{\color{gray}\small\itshape [Draft: #1]}\par\fi}
 
-% ---------------------------------------------------------------------
+% \setlength {\marginparwidth }{2cm}
 \begin{document}
+    \listoftodos
 
-\input{titlepage}
+    \input{titlepage}
 
-\pagenumbering{roman}
-\begin{abstract}
-\draftnote{Write last. ~200 words: problem, the four approaches surveyed, the common
-gap (no refinement proof across abstraction levels), and the refinement reading
-proposed in Chapter~8.}
-\end{abstract}
+    \pagenumbering{roman}
 
-\tableofcontents
-\listoftables
-\listoffigures
+    % \newpage
+    % \paragraph{Abstract.}
+    %     \subfile{sections/Abstract}
+        
+    % \paragraph{Keywords:}
+    %     \subfile{sections/Keywords}
+    
+    \newpage
+    \listoffigures
+    
+    \newpage
+    \tableofcontents
 
-\clearpage
-\pagenumbering{arabic}
+    \pagenumbering{arabic}
 
-\input{chapters/01-introduction}
-\input{chapters/02-background}
-\input{chapters/03-abstraction-ladder}
-\input{chapters/04-hpol}
-\input{chapters/05-scm}
-\input{chapters/06-kubernetes-smt}
-\input{chapters/07-cross-cutting}
-\input{chapters/08-refinement-obligation}
-\input{chapters/09-conclusion}
+    \newpage
+    \section{Introduction}
+        \label{chapter:introduction}
+        
+        \subsection{Motivation}
+            \label{subsection:motivation}
+            \subfile{sections/motivation}
 
-\clearpage
-\phantomsection
-\addcontentsline{toc}{chapter}{Bibliography}
-\bibliographystyle{abbrv}
-\bibliography{references}
+        \subsection{Background}
+            \label{subsection:background}
+            \subfile{sections/background}
 
+    \section{Literature Review}
+        \label{chapter:literature-review}
+        \subfile{sections/literature-review}
+
+        \subsection{Graph-based formal modeling and implementation of access control
+policies with automated conflict and redundancy detection}
+            \label{subsection:review-p1}
+            \subfile{sections/review-p1}
+    
+        \subsection{A Formal Model of Security Controls’ Capabilities
+and Its Applications to Policy Refinement and
+Incident Management}
+            \label{subsection:review-p2}
+            \subfile{sections/review-p2}
+
+        \subsection{Formal Verification for Preventing Misconfigured
+Access Policies in Kubernetes Clusters}
+            \label{subsection:review-p3}
+            \subfile{sections/review-p3}
+
+    \section{Discussion}
+        \label{chapter:discussion}
+        \subfile{sections/discussion}
+
+    \section{Conclusion}
+        \label{chapter:conclusion}
+
+        \subsection{Summary}
+            \label{subsection:summary}
+            \subfile{sections/summary}
+
+        \subsection{Future Work}
+            \label{subsection:future-work}
+            \subfile{sections/future-work}
+
+    \newpage
+    \bibliographystyle{plain}
+    \bibliography{ref/references}
+
+    % \subfile{appendices/Appendices}
+    
 \end{document}

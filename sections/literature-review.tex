@@ -1,1 +1,51 @@
-\draftnote{TBD}
+% =====================================================================
+%  2 Literature Review --- preamble (before 2.1--2.3)
+%  Revised 2026-12-03. Original text kept in literature-review.orig.tex
+% =====================================================================
+
+This chapter reviews three publications. Each of them addresses an access
+control model or framework, identifies its shortcomings, and proposes a
+solution or an improvement.
+
+\paragraph{Selection of the surveyed literature.}
+The selection was made within the limitations of the scope of this work;
+it is therefore not exhaustive, nor is it claimed to be the most relevant
+one. Nevertheless, it reflects the broad scope of the discussed subject
+matter, as it covers four domains that are critical to modern software
+systems: applications, databases, networks, and container orchestration.
+The last domain is represented by Kubernetes, which has become the de facto
+standard platform for the orchestration of compute resources: in 2021,
+96\% of the surveyed organizations were either using or evaluating
+it~\cite{cncf2021survey}. None of these domains can exist today without an
+appropriate, integral implementation of access control mechanisms.
+Specifically, \cref{subsection:review-p1} addresses the application and
+database domains, \cref{subsection:review-p2} the network domain, and
+\cref{subsection:review-p3} the container orchestration domain. In
+addition, all the selected publications are recent (2025--2026) and thus
+reflect the current state of research.
+
+Should the scope of the survey be widened to include industrial tools, the
+most relevant ones would be Zelkova and Cedar, both developed at Amazon Web
+Services. Zelkova~\cite{backes2018zelkova} encodes the semantics of AWS
+access policies into SMT formulas and uses SMT solvers to verify policy
+properties and to detect misconfigurations; it is invoked many millions of
+times daily. Cedar~\cite{cutler2024cedar} is an open-source authorization
+policy language, designed to allow a sound and complete logical encoding
+of its policies for automated analysis. Its authorization engine and
+validator are formally modeled and proven correct, and the production
+implementation is checked against these models by extensive differential
+testing~\cite{disselkoen2024vgd}.
+
+\paragraph{Common theme.}
+The publications examine different implementations of access control
+mechanisms and emphasize different problems. Their common premise is that
+formalizing the access control model helps to detect misconfigurations and
+to reduce their number. They differ considerably, however, in what
+formalization means and in how it is applied.
+Alkhorem et al.~\cite{alkhorem2026graph} represent policies in a
+hierarchical graph formalism and use it to detect conflicting and
+redundant rules. Basile et al.~\cite{basile2026scm} define a UML/XML metamodel of the
+capabilities of security controls and use it to translate high-level
+policies into device configurations. Sissodiya et al.~\cite{sissodiya2025k8s} encode
+policies in first-order logic and use an SMT solver to verify them against
+security invariants.

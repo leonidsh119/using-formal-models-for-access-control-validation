@@ -1,1 +1,91 @@
-\draftnote{TBD}
+% =====================================================================
+%  1.2 Background
+%  Revised 2026-12-03. Content moved here from the original Motivation.
+% =====================================================================
+
+% ---------------------------------------------------------------------
+\subsubsection{Policies in Network Access Control Systems}
+    \label{subsubsection:nac-policies}
+
+NAC systems such as those mentioned in \cref{subsection:motivation} are
+driven to a large extent by policies. The most prominent policy types are the
+following:
+\begin{description}
+    \item[Authentication policy] --- a set of rules that selects the identity
+        providers and authentication protocols used to authenticate a
+        principal.
+    \item[Authorization policy] --- a set of rules that determines the
+        permissions granted to an authenticated identity.
+    \item[Network Access Control List (NACL)] --- a device-specific set of
+        rules that specifies the traffic permitted to pass through a given
+        network element.
+\end{description}
+
+% ---------------------------------------------------------------------
+\subsubsection{Policy Frameworks}
+    \label{subsubsection:policy-frameworks}
+
+Several frameworks exist for expressing and evaluating such policies. The
+most widely known among them are the eXtensible Access Control Markup
+Language (XACML)~\cite{oasis2013xacml} and the Open Policy Agent
+(OPA)~\cite{opa}. Each of them provides a different set of tools, such as
+policy formats and languages, evaluation engines, and reference
+architectures. Despite these differences, neither of them fully addresses
+the challenges described in \cref{subsubsection:policy-challenges}.
+
+% ---------------------------------------------------------------------
+\subsubsection{Challenges of Policy Management}
+    \label{subsubsection:policy-challenges}
+
+\paragraph{Scalability.}
+Policies are authored by people and are updated on demand over time. As an
+organization or a system grows, the number of rules tends to grow with it.
+In practice, however, policy size is bounded. For network devices the bound
+is a hard limit: most devices support no more than a fixed number of rules,
+as determined by the capacity of their hardware lookup tables (typically
+TCAM).
+For software-based policy engines the limit is not explicit; rather, it
+manifests itself as performance degradation when large policies are
+evaluated.
+
+\paragraph{Uncertainty.}
+Each rule is characterized by its effect (e.g., permitting or forbidding)
+and by its scope. The scope is multi-dimensional: for example, the scope of
+an authorization rule is defined over subject (principal), resource, and
+action; the scope of a NACL rule is defined over source, destination,
+protocol, and port. A rule applies to a subset of values in each dimension;
+consequently, different rules may overlap in different dimensions. Overlapping
+rules with the same effect give rise to redundancies, whereas overlapping
+rules with opposite effects give rise to conflicts. Detecting such overlaps in large or
+distributed policy sets is a highly complex task, which is, in practice,
+infeasible to perform manually.
+
+\paragraph{Fragility.}
+Rules take effect in combination. Consequently, when a rule is added to a
+policy or modified, unintended side effects of the change are easily
+overlooked. Avoiding them requires the policy administrator to be fully
+aware of all the rules in the policy, as well as of the intent that the
+policy is meant to express. When the policy set is hierarchical and
+distributed, maintaining such awareness exceeds human capacity.
+
+% ---------------------------------------------------------------------
+\subsubsection{Formal Models for Policy Validation}
+    \label{subsubsection:formal-models}
+
+Consider now a policy specified in a formal language such as
+Z~\cite{spivey1992z} or Alloy~\cite{jackson2012alloy}. A relatively small
+number of assertions suffices to state the intended properties of the
+policy precisely, and an automated analyzer can then check the policy
+against them. Although such checking is not, in general, a formal proof of
+correctness, it significantly increases confidence in the correctness of
+the policy with respect to its intent. When a property is violated, the
+analyzer produces a counterexample, which helps to identify the root cause
+of the problem and to fix it.
+
+Furthermore, the modular refinement
+approach~\cite{faitelson2017decomposition,shepetovsky2026thesis} is worth
+investigating as a means of addressing the fragility problem: it may allow
+a hierarchical policy to be developed as a chain of refinements from an
+abstract intent down to concrete rules, such that a local change can be
+validated locally, against the module it affects and the intent it
+refines, rather than against the entire policy set.

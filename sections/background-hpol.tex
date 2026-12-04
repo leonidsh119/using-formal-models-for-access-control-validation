@@ -1,0 +1,37 @@
+The publication builds on the Hierarchical Policy (HPol) formal model,
+introduced in an earlier work of the same research
+group~\cite{steiner2018hardening}. HPol represents access control policies
+by means of a hierarchical graph structure. Subjects, actions, and objects
+are each represented by nodes of a directed acyclic graph (DAG); the model
+thus consists of three hierarchies, rooted at the nodes \emph{Subject},
+\emph{Action}, and \emph{Object}, respectively. A policy is represented by
+links, or relation tuples, connecting a subject node, an action node, and
+an object node; it states that the subject is granted permission to
+perform the action on the object. Each policy is identified by a unique
+number and is depicted as a path that leads from a designated start node,
+\emph{HPolStart}, through the subject, action, and object nodes to a
+designated end node, \emph{HPolEnd}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{hpol-least-privilege}
+    \caption[An HPol least-privilege model for database access]%
+        {An HPol least-privilege model for database access
+        (reproduced from~\cite[Fig.~7]{steiner2018hardening}).}
+    \label{fig:hpol-least-privilege}
+\end{figure}
+
+Steiner et al.\ apply HPol to the database access layer of a legacy web
+application (OWASP Mutillidae). They first model the existing design, in
+which a single database user with root privileges is granted all actions
+on all objects, and then transform this model, step by step, into one that
+complies with the principle of least privilege~\cite{saltzer1975protection}.
+\Cref{fig:hpol-least-privilege} shows the resulting model. The subject
+hierarchy descends from the database engine through its users down to the
+individual users \texttt{selectUser} and \texttt{insertUser}; the action
+hierarchy descends from the set of all privileges down to the individual
+commands \texttt{insert} and \texttt{select}; and the object hierarchy
+descends from the database engine through the databases down to the
+individual tables. Policy~1001 grants \texttt{selectUser} the
+\texttt{select} action on the \texttt{accounts} table, which is the only
+permission required by the application's login page.

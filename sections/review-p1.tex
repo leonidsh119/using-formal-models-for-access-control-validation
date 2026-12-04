@@ -1,20 +1,18 @@
-The review of this publication also draws on an earlier work by the same
-research group~\cite{steiner2018hardening}, which applies the underlying
-HPol model to web applications and their databases, and provides the
-background necessary for the discussion.
+\newtheorem{definition}{Definition}\textbf{}
+\begin{definition}[Zero Trust]\label{def:zero-trust}
+Zero Trust is a modern cybersecurity approach: never trust, always verify. Unlike traditional security models that assume everything inside the perimeter is safe, treats every user, device, and application as untrusted by default—whether inside or outside the network.
 
-\draftnote{Abstract
-Zero Trust is an approach allowing for increased security by providing an object or a subject with the three CIA (Confidentiality,
-Integrity, Availability) security aspects. To comply with the CIA criteria, access control models need to support functionalities
-such as: a) safer permission grant and authorization processes, b) policy decision delivery to single or multiple users, and
-c) policy decision delivery to single or multiple actions or objects. In addition, we need to consider redundancy, conflict
-detection, different types of permissions to delegate, delegation, and the separation of duties (SoD) with different types.
-Extensive literature exists with respect to delegation operations on access control models, but most of them do not consider
-redundancy or partial conflict detection with regard to the standard policies. We address the positive and negative policies
-resolution as a precursor to the delegation request resolution. We address the resolutions in context of the standard policies
-that allow or deny an action on the object to a single or multiple subjects. We provide an analysis via multiple case studies
-using a Python implementation of the HPol (Hierarchical Policy) model. Our analysis demonstrates the ability of the HPol
-model to handle access control resolution issues discussed, with proof of results in context of the positive and negative (YES
-\& NO) policy requests.}
+This approach continuously authenticates and authorizes every access request, minimizing the attack surface, preventing lateral movement, and protecting critical assets in a highly distributed digital environment.
+\end{definition}
 
-\cite{alkhorem2026graph}
+The publication raises a claim that in order to support the basic security aspects (Confidentiality, Integrity, Availability) required by Zero Trust, the access control mechanism required to support:
+- safer permission grant and authorization processes, 
+- policy decision delivery to single or multiple users, and
+- policy decision delivery to single or multiple actions or objects. 
+In addition, it need to consider redundancy, conflict detection, different types of permissions to delegate, delegation, and the separation of duties (SoD) with different types.
+
+As a first step, the authors propose enhancing the original HPol access control mechanism with additional aspect "POLICYTYPE" introduced by fourth hierarchy. Through this hierarchy, the policy can support rules defining delegation permissions along with the regular access permission rules. By additional level in the new hierarchy, the policy becomes to support negative rules along with the positive ones.
+
+TODO: Add Fig. 9 An example of three different file system access permissions in HPol. from P1
+
+Next, the authors extends the policy evaluation algorithm to support redundancy and conflict detection. Conflict detection is now crucial for the extended HPol model due to the negative rules addition. 

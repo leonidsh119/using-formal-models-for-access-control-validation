@@ -1,18 +1,63 @@
-\newtheorem{definition}{Definition}\textbf{}
-\begin{definition}[Zero Trust]\label{def:zero-trust}
-Zero Trust is a modern cybersecurity approach: never trust, always verify. Unlike traditional security models that assume everything inside the perimeter is safe, treats every user, device, and application as untrusted by default—whether inside or outside the network.
+% =====================================================================
+%  2.1.2 HPol Enhancement
+%  Revised 2026-12-04. Original text kept in review-p1.orig.tex
+% =====================================================================
 
-This approach continuously authenticates and authorizes every access request, minimizing the attack surface, preventing lateral movement, and protecting critical assets in a highly distributed digital environment.
+\paragraph{Motivation.}
+The publication is motivated by the requirements of the Zero Trust
+security approach.
+
+\begin{definition}[Zero Trust]
+    \label{def:zero-trust}
+    Zero Trust is a security approach summarized by the principle
+    \emph{never trust, always verify}. Unlike traditional, perimeter-based
+    security models, which assume that every entity inside the network
+    perimeter is trustworthy, Zero Trust treats every user, device, and
+    application as untrusted by default, regardless of whether it is
+    located inside or outside the network. Every access request is
+    continuously authenticated and authorized; this minimizes the attack
+    surface, prevents lateral movement, and protects critical assets in a
+    highly distributed environment~\cite{rose2020zta}.
 \end{definition}
 
-The publication raises a claim that in order to support the basic security aspects (Confidentiality, Integrity, Availability) required by Zero Trust, the access control mechanism required to support:
-- safer permission grant and authorization processes, 
-- policy decision delivery to single or multiple users, and
-- policy decision delivery to single or multiple actions or objects. 
-In addition, it need to consider redundancy, conflict detection, different types of permissions to delegate, delegation, and the separation of duties (SoD) with different types.
+The authors claim that, in order to ensure the basic security properties
+required by Zero Trust --- confidentiality, integrity, and availability
+(CIA) --- an access control mechanism must support:
+\begin{itemize}
+    \item safer permission granting and authorization processes;
+    \item delivery of policy decisions to a single user or to multiple
+        users;
+    \item delivery of policy decisions to a single action or object, or to
+        multiple ones.
+\end{itemize}
+In addition, the mechanism must address redundancy and conflict
+detection, different types of permission to delegate, delegation, and
+separation of duties (SoD) of different types.
 
-As a first step, the authors propose enhancing the original HPol access control mechanism with additional aspect "POLICYTYPE" introduced by fourth hierarchy. Through this hierarchy, the policy can support rules defining delegation permissions along with the regular access permission rules. By additional level in the new hierarchy, the policy becomes to support negative rules along with the positive ones.
+\paragraph{Policy types.}
+As a first step, the authors extend the original HPol model with a fourth
+hierarchy, \emph{POLICYTYPE}. Through this hierarchy, a policy can define
+delegation permissions in addition to regular access permissions. An
+additional level in the new hierarchy, consisting of a positive (YES) and
+a negative (NO) node, enables the model to express negative rules
+alongside positive ones (\cref{fig:hpol-policytype}).
 
-TODO: Add Fig. 9 An example of three different file system access permissions in HPol. from P1
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{hpol-policytype}
+    \caption[The enhanced HPol model with the POLICYTYPE hierarchy]%
+        {The enhanced HPol model with the POLICYTYPE hierarchy, showing the
+        organizational structure without policies
+        (reproduced from~\cite[Fig.~10]{alkhorem2026graph}).}
+    \label{fig:hpol-policytype}
+\end{figure}
 
-Next, the authors extends the policy evaluation algorithm to support redundancy and conflict detection. Conflict detection is now crucial for the extended HPol model due to the negative rules addition. 
+\paragraph{Redundancy and conflict detection.}
+Next, the authors extend the policy admission algorithm, which processes
+requests to add new policies, to support redundancy and conflict
+detection. Redundancies and conflicts are precisely the rule overlaps
+identified as a source of uncertainty in
+\cref{subsubsection:policy-challenges}. With the addition of negative rules,
+conflict detection becomes crucial for the extended HPol model, since a
+positive and a negative rule may now apply to the same subject, action,
+and object.

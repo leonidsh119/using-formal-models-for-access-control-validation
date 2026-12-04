@@ -1,0 +1,18 @@
+\newtheorem{definition}{Definition}\textbf{}
+\begin{definition}[Zero Trust]\label{def:zero-trust}
+Zero Trust is a modern cybersecurity approach: never trust, always verify. Unlike traditional security models that assume everything inside the perimeter is safe, treats every user, device, and application as untrusted by default—whether inside or outside the network.
+
+This approach continuously authenticates and authorizes every access request, minimizing the attack surface, preventing lateral movement, and protecting critical assets in a highly distributed digital environment.
+\end{definition}
+
+The publication raises a claim that in order to support the basic security aspects (Confidentiality, Integrity, Availability) required by Zero Trust, the access control mechanism required to support:
+- safer permission grant and authorization processes, 
+- policy decision delivery to single or multiple users, and
+- policy decision delivery to single or multiple actions or objects. 
+In addition, it need to consider redundancy, conflict detection, different types of permissions to delegate, delegation, and the separation of duties (SoD) with different types.
+
+As a first step, the authors propose enhancing the original HPol access control mechanism with additional aspect "POLICYTYPE" introduced by fourth hierarchy. Through this hierarchy, the policy can support rules defining delegation permissions along with the regular access permission rules. By additional level in the new hierarchy, the policy becomes to support negative rules along with the positive ones.
+
+TODO: Add Fig. 9 An example of three different file system access permissions in HPol. from P1
+
+Next, the authors extends the policy evaluation algorithm to support redundancy and conflict detection. Conflict detection is now crucial for the extended HPol model due to the negative rules addition. 

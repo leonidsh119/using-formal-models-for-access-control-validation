@@ -42,8 +42,8 @@
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
 
 % ---------- Theorem-like environments ----------
-% \theoremstyle{definition}
-% \newtheorem{definition}{Definition}[chapter]
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
 % \newtheorem{example}{Example}[chapter]
 % \theoremstyle{plain}
 % \newtheorem{proposition}{Proposition}[chapter]
@@ -107,12 +107,13 @@
 
         \subsection{Graph-based formal modeling and implementation of access control
 policies with automated conflict and redundancy detection}
+            \label{subsection:review-p1}
             \subsubsection{Background}
                 \label{subsubsection:hpol-background}
                 \subfile{sections/background-hpol}
 
             \subsubsection{HPol Enhancement}
-                \label{subsection:review-p1}
+                \label{subsubsection:hpol-enhancement}
                 \subfile{sections/review-p1}
     
         \subsection{A Formal Model of Security Controls’ Capabilities

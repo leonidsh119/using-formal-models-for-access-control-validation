@@ -1,18 +1,95 @@
-This work tries to address a problem of diversity between Network Security devices from different vendors. As each vendor creates its own specific setup language with its own configuration parameters. As a result, the process of setup and configuration of a large amount of NSF devices in an organization network becomes complex task that is hard to scale and automate. This leads to misconfigurations.
-Lack of uniform configuration interface prevents effective automation of remediation using unified playbooks. 
-In addition, the authors explain that such diversity makes it difficult to have good comparison and benchmarking between similar NSF from different vendors. 
+% =====================================================================
+%  2.2 Review of P2 (SCM)
+%  Revised 2026-12-05. Original text kept in review-p2.orig.tex
+% =====================================================================
 
-As a solution the authors introduce a of security control capabilities, the SCM, which is supposed to formalize the configurations each Security Control device can accept based on their specific languages.
+\paragraph{Security capability models.}
+In its general sense, a \emph{security capability} is a combination of
+mutually reinforcing security controls, implemented by technical,
+physical, and procedural means and selected to achieve a common security
+purpose~\cite{nist2020sp80053}. In the context of network security, the
+IETF Interface to Network Security Functions (I2NSF)
+framework~\cite{rfc8329} narrows this notion down to the features of an
+individual Network Security Function (NSF): its Capability Information
+Model (CapIM) formalizes the functionality that an NSF advertises, in a
+vendor-neutral manner~\cite{hares2022i2nsfcap}. The model reviewed in this
+section is a fork of CapIM~\cite{basile2026scm}.
 
-Direct citation: \textit{This research work is based on the hypothesis that the limitations in the current practices could also originate from the lack of formal models of SCs, which may capture the hidden semantics that allow human beings to operate. Still, it is not available to the machines. Hence, this paper aims to answer a crucial question: Can a formal model of SCs enhance the network security landscape by mitigating some of the current issues plaguing it? To this purpose, this paper introduces a formal model of security control capabilities, the SCM, which represents the configurations these devices can accept based on their specific
-languages. In simpler words, the SCM captures what SCs can do to enforce security policies.}
+\paragraph{Problem statement.}
+This work addresses the heterogeneity of network security controls (SCs)
+supplied by different vendors: each vendor provides its own configuration
+language with its own set of configuration parameters. As a result,
+configuring a large number of NSFs in an organization's network becomes a
+complex task that is hard to scale and to automate, and that leads to
+misconfigurations. For the same reason, the refinement of a network-wide
+security policy into the configurations of the individual NSFs remains an
+open problem in real-world, heterogeneous networks. Moreover, the lack of a uniform configuration
+interface prevents the effective automation of incident remediation by
+means of unified playbooks. In addition, the authors point out that this
+heterogeneity makes it difficult to compare and benchmark similar NSFs
+from different vendors.
 
-The authors provide reference design of the SCM as UML class diagram as appears in figure TBD. In this design the NSFCatalog exposes a list of security capabilities available at each NSF instance. The capabilities are abstract building blocks of NSF functionality and are categorized into subclasses as shown in Figure TBD.
+\paragraph{Research question.}
+The authors hypothesize that these limitations originate, at least in
+part, from the lack of formal models of SCs: such models could capture the
+hidden semantics on which human operators rely, but which are not
+available to machines. Accordingly, the paper sets out to answer the
+following question:
+\begin{quote}
+    ``Can a formal model of SCs enhance the network security landscape by
+    mitigating some of the current issues plaguing
+    it?''~\cite[p.~1659]{basile2026scm}
+\end{quote}
+To this end, the authors introduce a formal model of security control
+capabilities, the Security Capability Model (SCM), which represents the
+configurations that SCs can accept in their specific languages; in other
+words, the SCM captures what SCs can do to enforce security policies.
 
-An Abstract Language is used to specify a High-Level Policy that describe the security landscape for the entire network. A Mid-Level Policies (MLP) are derived from it for each specific NSF. The MLP has the same syntax independent from NSF but reduced to its capabilities set. Then, in the runtime the commands and settings are being translated NSF-specific language (LLC). 
+\paragraph{The Security Capability Model.}
+The authors present the Information Model of the SCM as a UML class
+diagram (\cref{fig:scm-information-model}). In this design, the
+\texttt{NSFCatalogue} class is the central aggregator of NSF instances,
+each of which is a container of the security capabilities it offers.
+Capabilities are abstract building blocks of NSF functionality; they are
+categorized into the subclasses shown in
+\cref{fig:scm-capability-subclasses}: conditions, actions, events, the
+evaluation of conditions (condition clauses), resolution strategies, and
+default actions.
 
-This allows to keep all the policies, rules, configurations and remediation playbooks uniformed and vendor-agnostic. Any NSF instance is able to enforce the policy or execute a remediation playbook considering that it has the required capabilities.
-The centralized NSFCatalog allows easy comparison between different NSF vendors as well as find which device may replace another with the similar capabilities
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.75\textwidth]{scm-information-model}
+    \caption[The SCM Information Model]%
+        {The SCM Information Model
+        (reproduced from~\cite[Fig.~1]{basile2026scm}).}
+    \label{fig:scm-information-model}
+\end{figure}
 
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.75\textwidth]{scm-capability-subclasses}
+    \caption[Subclasses of \texttt{SecurityCapability}]%
+        {Subclasses of \texttt{SecurityCapability}
+        (reproduced from~\cite[Fig.~2]{basile2026scm}).}
+    \label{fig:scm-capability-subclasses}
+\end{figure}
 
+\paragraph{Policy refinement and translation.}
+The security requirements of the entire network are specified as
+High-Level Policy (HLP) statements, i.e., authorization statements in a
+subject--action--object form with optional fields. From the HLP,
+Middle-Level Policies (MLPs) are derived for each specific NSF. An MLP is
+expressed in the \emph{NSF Abstract Language}, which is generated
+automatically from the capabilities of that NSF: its syntax is
+independent of the NSF, but it is restricted to the NSF's capability set.
+Finally, each MLP is translated into the NSF-specific configuration
+settings, the Low-Level Configuration (LLC).
 
+\paragraph{Benefits.}
+This approach keeps all policies, rules, configurations, and remediation
+playbooks uniform and vendor-agnostic: any NSF instance can enforce a
+policy or execute a remediation playbook, provided that it has the
+required capabilities. Moreover, the centralized NSF Catalogue enables an
+easy comparison of NSFs from different vendors, as well as the
+identification of NSFs that can replace one another owing to similar
+capabilities.

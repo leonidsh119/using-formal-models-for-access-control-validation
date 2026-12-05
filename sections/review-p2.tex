@@ -1,7 +1,18 @@
+This work tries to address a problem of diversity between Network Security devices from different vendors. As each vendor creates its own specific setup language with its own configuration parameters. As a result, the process of setup and configuration of a large amount of NSF devices in an organization network becomes complex task that is hard to scale and automate. This leads to misconfigurations.
+Lack of uniform configuration interface prevents effective automation of remediation using unified playbooks. 
+In addition, the authors explain that such diversity makes it difficult to have good comparison and benchmarking between similar NSF from different vendors. 
+
+As a solution the authors introduce a of security control capabilities, the SCM, which is supposed to formalize the configurations each Security Control device can accept based on their specific languages.
+
+Direct citation: \textit{This research work is based on the hypothesis that the limitations in the current practices could also originate from the lack of formal models of SCs, which may capture the hidden semantics that allow human beings to operate. Still, it is not available to the machines. Hence, this paper aims to answer a crucial question: Can a formal model of SCs enhance the network security landscape by mitigating some of the current issues plaguing it? To this purpose, this paper introduces a formal model of security control capabilities, the SCM, which represents the configurations these devices can accept based on their specific
+languages. In simpler words, the SCM captures what SCs can do to enforce security policies.}
+
+The authors provide reference design of the SCM as UML class diagram as appears in figure TBD. In this design the NSFCatalog exposes a list of security capabilities available at each NSF instance. The capabilities are abstract building blocks of NSF functionality and are categorized into subclasses as shown in Figure TBD.
+
+An Abstract Language is used to specify a High-Level Policy that describe the security landscape for the entire network. A Mid-Level Policies (MLP) are derived from it for each specific NSF. The MLP has the same syntax independent from NSF but reduced to its capabilities set. Then, in the runtime the commands and settings are being translated NSF-specific language (LLC). 
+
+This allows to keep all the policies, rules, configurations and remediation playbooks uniformed and vendor-agnostic. Any NSF instance is able to enforce the policy or execute a remediation playbook considering that it has the required capabilities.
+The centralized NSFCatalog allows easy comparison between different NSF vendors as well as find which device may replace another with the similar capabilities
 
 
-\begin{definition}[Security Capability Model]
-    \label{def:security-capability-model}
-    In security architecture and formal policy modeling, a Security Capability Model abstracts what security controls can do to enforce network policies—such as packet/traffic filtering and channel protection (like encryption and tunneling)—using rules (conditions, actions, events) and policy resolution logic. Architecture frameworks like the Open Security Architecture (OSA) also group broader cybersecurity capabilities into phases like Foundation, Protect, and Operate.
-\end{definition}
 

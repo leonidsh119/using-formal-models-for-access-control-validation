@@ -1,1 +1,22 @@
-\draftnote{TBD}
+The most interesting observation is about the meaning of formalism understood in each publication. All the three declare a rationale in conformance to formalism in order to improve the level of confidence in the policy documents used by the access control mechanisms in the cybersecurity landscape discussed in each paper.
+
+However, in the first two works, "formal" rather means "uniform" and "well-defined". P1 presents a model with a precise mathematical definition: policies are tuples ⟨type, subject, action, object⟩ over DAG hierarchies, giving unique, unambiguous answers.
+
+For P2 it is structured vendor-abstract set of configurations that can be refined to a specific type of Security control (based on its supported capabilities) and a translated to the vendor-specific configuration language.
+
+Only P3 applies to the truly formal models and their verification capabilities based on first-order propositional logic.
+
+_____
+
+However, P3 still describes kind of "hybrid" approach. The enforce policies are non-formal: RBAC YAML and ABAC XACML are created manually on regular basis.
+
+The formal model lives in offline. The policies are compiled into propositional predicates only for verification runs.
+
+Note that the correctness of the compilation procedure is still subject to proof.
+
+But there is another caveat. As far as it is described in the research publication, both the Security Invariant φ and the ABAC policy π_ABAC are logically derived from the same origin: the declared set of system-level misconfigurations. Therefore, unless there is a translation mismatch, they are logically equivalent: 
+φ <-> π_ABAC.
+which makes the verification predicate redundant:
+∃q : πRBAC (q) = Permit ∧ πABAC (q) = Permit ∧ ¬φ(q).
+
+Here I want to take one step forward and propose application framework: consider we can establish a downstream of the misconfigurations declarations from some third-party source that is compliant, exhaustive and up-to-date. Such as National Vulnerability Database (NVD) that is used my many vulnerability verification tools and systems. Considered such source, the described model may perform continues periodic life-cycle of the new misconfigurations acquisition, Security Invariant update and validation against the existing stale RBAC and ABAC policies which are maintained by the cluster administrators.

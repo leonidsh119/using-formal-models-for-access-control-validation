@@ -1,1 +1,26 @@
-\draftnote{ABSTRACT Kubernetes clusters now underpin the bulk of modern production workloads, recent 2024 Cloud Native Computing Foundation surveys report >96\% enterprise adoption, stretching from 5G edge nodes and AI/ML pipelines to heavily-regulated fintech and healthcare back-ends. Every action in those environments funnels through the API server, so a single access-control slip can jeopardise an entire fleet. Yet most deployments still rely on a patchwork of Role-Based Access Control (RBAC) rules and policy-as-code admission controllers such as OPA Gatekeeper or Kyverno. In practice these controls are brittle: minor syntactic oversights, wildcard privileges, or conflicting rules can silently create privilege-escalation paths that elude linters and manual review. This paper presents a framework that models both RBAC and admission policies as first-order logic and uses an SMT solver to exhaustively search for counter-examples to stated security invariants before policies reach the cluster. The approach detects policy conflicts, unreachable denies, and unintended permissions. Three real-world case studies are presented to illustrate how the framework reveals latent misconfigurations and validates the soundness of the corrected rules. These case studies include a supply-chain image bypass, an RBAC ‘‘shadow-admi’’ escalation, and a multi-tenant namespace breach. To aid replication and further study, we release a fully scripted GitHub testbed: a Minikube cluster, AuthzForce PDP, admission-webhook adapter, and Z3-backed CLI that recreates each scenario and verifies policies end-to-end. While the framework does not address runtime threats, it closes a critical verification gap and substantially raises the bar for attackers targeting the most widely deployed orchestration platform.}
+The hypothesis:
+- K8s RBAC is fast and simple, though not rigorous enough and therefore leave place for misconfigurations and conflicts. 
+- Researchers point on three are structural weaknesses
+
+The idea
+- reinforce the RBAC and admittance with additional external ABAC framework (XACML) based on rigorous policy language (ALFA) that can be formally modelled and validated. 
+- The ABAC policy acts as a global, system-level guard. It is not tied to a specific user or tenant; it is written over attributes and applies to all of them. If a user- or tenant-specific RBAC policy turns out to be too permissive (misconfigured), a request that violates the declared security properties is still blocked by the ABAC layer.
+
+Infrastructure and setup
+- AuthzForce PDP: deployed alongside with the K8S cluster and setup as as external authorizer triggered by admission webhooks
+- Z3 SMT solver: provisioned standalone for offline phase of formal reasoning of policies and invariants compiled into first-order logic predicates (SMT-LIB).
+
+Formal background
+- In K8s both the RBAK and Admission policies are written in YAML format. The researchers developed a dedicated Python CLI tool that compiles these YAML policy files into SMT-LIB formal expressions so they can be ingested into the Z3 SMT solver. Let’s denote these compilations as π_RBAC and π_Admission respectively. For each request q = (u, r, a) the result of policy appliance on the request π_RBAC(q) and π_Admission(q) is either “Permit” or “Deny”
+- The XACML policy language ALFA is based on XML. The authors don’t explain this in the paper, but we can assume that either manually or making similar tool they compiled the ABAC policy to another SMT-LIB. Let’s denote it as π_ABAC
+- The security invariant ϕ is a formal expression declaring the system-level safety property that must be enforced. Typical examples are separation of duty, tenant isolation, and "no non-admin holds cluster-admin rights".
+
+Formal Validation of the security model
+- Having the above security artifacts, The SMT solver is executed to evaluate the following check:
+
+∃q | π_RBAC(q) ∧ π_Admission(q) ∧ π_ABAC(q) ∧ ¬ϕ(q)
+
+If counterexample found, it reveals misconfiguration against the security invariant. As a result, the ABAC policy is patched and π_ABAC recompiled. The verification process may be iterative.
+In outcome we get a set of RBAC, Admission and ABAC policies that in conjunction are proven to hold hermetically against all the declared misconfigurations.
+
+#TODO add FIGURE 5 from P3 and refer to it

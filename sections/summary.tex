@@ -1,62 +1,23 @@
 % =====================================================================
-%  4.1 Summary
-%  Revised 2026-12-09. Original text kept in summary.orig.tex
-%  \todo marker F1 refers to an open review point.
+%  4 Conclusion
+%  Revised 2026-12-09: analysis moved to discussion.tex; proposal kept here.
 % =====================================================================
 
-\todo[inline]{F1 (structure): this text is mostly cross-paper analysis
-and a proposal, rather than a summary of the work. Consider moving the
-first three paragraphs to the Discussion
-(\cref{chapter:discussion}) and the proposal to Future Work
-(\cref{subsection:future-work}), and writing a short summary here.}
+This work surveyed three recent publications that apply formalization to
+the validation of access control policies in four domains: applications,
+databases, networks, and container orchestration. All three motivate
+formalization by the need to increase confidence in access control
+policies; however, they differ substantially in what they mean by
+formalism (\cref{subsection:meaning-of-formalism}). Only one of them
+applies formal models together with automated verification, and even this
+approach remains hybrid: the enforced policies are not formal models
+themselves, and the formal model exists only offline
+(\cref{subsection:hybrid-approach}). Moreover, in its case studies, the
+final verification check appears to be redundant by construction, since
+the security invariants and the repaired ABAC policies share a common
+origin (\cref{subsection:redundant-check}).
 
-\paragraph{The meaning of formalism.}
-The most notable observation concerns the meaning of formalism in each of
-the reviewed publications. All three motivate formalization by the need
-to increase confidence in the policies on which access control mechanisms
-rely in their respective domains. However, they understand formalism
-differently. Alkhorem et al.\ present a model with a precise mathematical
-definition: policies are tuples
-$\langle \mathit{type}, \mathit{subject}, \mathit{action},
-\mathit{object} \rangle$ over DAG hierarchies, which yields unique and
-unambiguous answers to policy requests~\cite{alkhorem2026graph}. For
-Basile et al., formalism means a structured, vendor-independent
-representation of configurations, which can be refined for a specific
-type of security control, according to its supported capabilities, and
-then translated into the vendor-specific configuration
-language~\cite{basile2026scm}. In both works, therefore, ``formal'' means
-primarily ``uniform'' and ``well-defined''. Only Sissodiya et al.\ apply
-formal models in the full sense of the term, together with automated
-verification based on first-order logic~\cite{sissodiya2025k8s}.
-
-\paragraph{The hybrid nature of the verified approach.}
-Even the approach of Sissodiya et al.\ is a hybrid one. The enforced
-policies --- RBAC policies in YAML and ABAC policies in XACML --- are not
-formal models: they are authored manually and maintained on a regular
-basis. The formal model exists only offline: the policies are compiled
-into first-order predicates solely for the verification runs. Moreover,
-the correctness of this compilation is itself not proven; the authors
-merely state that their translation from RBAC to ABAC preserves the
-existing semantics.
-
-\paragraph{Redundancy of the verification check.}
-A further caveat arises from the case studies. As far as described in the
-publication, the security invariant $\varphi$ and the ABAC policy
-$\pi_{\mathit{ABAC}}$ are both derived from the same origin: the declared
-set of system-level misconfigurations. Consequently, unless the
-translation introduces a mismatch, the two are logically equivalent:
-\begin{equation}
-    \forall q :\; \pi_{\mathit{ABAC}}(q) = \mathit{Permit}
-    \;\Leftrightarrow\; \varphi(q).
-    \label{eq:abac-equiv-invariant}
-\end{equation}
-In particular, every request permitted by the ABAC policy satisfies the
-invariant, which makes the final verification
-check~\eqref{eq:p3-check}, performed after the repair of the ABAC policy,
-unsatisfiable by construction, and hence redundant.
-
-\paragraph{Proposal: continuous verification against an external source.}
-Going one step further, we propose the following application framework.
+Going one step further, we propose the following idea for an application framework.
 Suppose that declarations of misconfigurations can be obtained from a
 public, trusted, comprehensive, continuously updated, and highly
 available third-party source of security metadata, such as the National
@@ -67,7 +28,7 @@ could perform a continuous, periodic life cycle: acquiring new
 misconfiguration declarations, updating the security invariants
 accordingly, and validating against them the existing RBAC and ABAC
 policies maintained by the cluster administrators. Such a framework
-would also remove the caveat discussed above: since the security
+would also remove the caveat discussed in \cref{subsection:redundant-check}: since the security
 invariants would originate from an external source, while the ABAC
 policies are written independently by the administrators, the two would
 no longer share a common origin, and the verification check would become

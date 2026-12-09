@@ -1,1 +1,55 @@
-\draftnote{TBD}
+% =====================================================================
+%  3 Discussion
+%  Created 2026-12-09 from the former 4.1 Summary (see summary.orig.tex).
+% =====================================================================
+
+\subsection{The Meaning of Formalism}
+    \label{subsection:meaning-of-formalism}
+
+The most notable observation concerns the meaning of formalism in each of
+the reviewed publications. All three motivate formalization by the need
+to increase confidence in the policies on which access control mechanisms
+rely in their respective domains. However, they understand formalism
+differently. Alkhorem et al.\ present a model with a precise mathematical
+definition: policies are tuples
+$\langle \mathit{type}, \mathit{subject}, \mathit{action},
+\mathit{object} \rangle$ over DAG hierarchies, which yields unique and
+unambiguous answers to policy requests~\cite{alkhorem2026graph}. For
+Basile et al., formalism means a structured, vendor-independent
+representation of configurations, which can be refined for a specific
+type of security control, according to its supported capabilities, and
+then translated into the vendor-specific configuration
+language~\cite{basile2026scm}. In both works, therefore, ``formal'' means
+primarily ``uniform'' and ``well-defined''. Only Sissodiya et al.\ apply
+formal models in the full sense of the term, together with automated
+verification based on first-order logic~\cite{sissodiya2025k8s}.
+
+\subsection{The Hybrid Nature of the Verified Approach}
+    \label{subsection:hybrid-approach}
+
+Even the approach of Sissodiya et al.\ is a hybrid one. The enforced
+policies --- RBAC policies in YAML and ABAC policies in XACML --- are not
+formal models: they are authored manually and maintained on a regular
+basis. The formal model exists only offline: the policies are compiled
+into first-order predicates solely for the verification runs. Moreover,
+the correctness of this compilation is itself not proven; the authors
+merely state that their translation from RBAC to ABAC preserves the
+existing semantics.
+
+\subsection{Redundancy of the Verification Check}
+    \label{subsection:redundant-check}
+
+A further caveat arises from the case studies. As far as described in the
+publication, the security invariant $\varphi$ and the ABAC policy
+$\pi_{\mathit{ABAC}}$ are both derived from the same origin: the declared
+set of system-level misconfigurations. Consequently, unless the
+translation introduces a mismatch, the two are logically equivalent:
+\begin{equation}
+    \forall q :\; \pi_{\mathit{ABAC}}(q) = \mathit{Permit}
+    \;\Leftrightarrow\; \varphi(q).
+    \label{eq:abac-equiv-invariant}
+\end{equation}
+In particular, every request permitted by the ABAC policy satisfies the
+invariant, which makes the final verification
+check~\eqref{eq:p3-check}, performed after the repair of the ABAC policy,
+unsatisfiable by construction, and hence redundant.

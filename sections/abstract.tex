@@ -1,5 +1,31 @@
 % =====================================================================
 %  Abstract
+%  Written 2026-12-09 from the final structure of the work.
 % =====================================================================
 
-\todo[inline]{Abstract: write once the body of the work is stable. Add keywords/index terms. }
+Access control policies for networks, applications, and resources are
+authored manually and grow over time; as a result, they tend to
+accumulate redundancies, conflicts, and misconfigurations that are hard to
+detect. Formal models, together with their supporting tools, such as
+specification languages and SAT/SMT solvers, offer a way to state the
+intended properties of a policy precisely and to check the policy against
+them automatically. This seminar surveys three recent publications that
+apply formalization to the validation of access control policies in four
+domains: applications and databases, network security controls, and
+container orchestration with Kubernetes. The review shows that, although
+all three publications motivate formalization by the need to increase
+confidence in access control policies, they differ substantially in what
+they mean by a formal model: a hierarchical graph formalism, a
+vendor-independent metamodel of security control capabilities, and
+first-order logic with automated SMT-based verification, respectively.
+Even the latter approach remains hybrid, since the enforced policies are
+not formal models themselves; moreover, in its case studies, the final
+verification check appears to be redundant by construction. Finally, the
+work proposes the continuous verification of deployed policies against
+security invariants obtained from an external, continuously updated
+source of misconfiguration declarations.
+
+\medskip
+\noindent\textbf{\textit{Index Terms}} --- access control, security
+policies, policy validation, formal methods, formal verification, SMT
+solvers, XACML, Kubernetes.

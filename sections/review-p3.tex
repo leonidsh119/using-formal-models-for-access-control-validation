@@ -1,26 +1,86 @@
-The hypothesis:
-- K8s RBAC is fast and simple, though not rigorous enough and therefore leave place for misconfigurations and conflicts. 
-- Researchers point on three are structural weaknesses
+% =====================================================================
+%  2.3 Review of P3 (Kubernetes, RBAC + ABAC, SMT)
+%  Revised 2026-12-09. Original text kept in review-p3.orig.tex
+% =====================================================================
 
-The idea
-- reinforce the RBAC and admittance with additional external ABAC framework (XACML) based on rigorous policy language (ALFA) that can be formally modelled and validated. 
-- The ABAC policy acts as a global, system-level guard. It is not tied to a specific user or tenant; it is written over attributes and applies to all of them. If a user- or tenant-specific RBAC policy turns out to be too permissive (misconfigured), a request that violates the declared security properties is still blocked by the ABAC layer.
+\paragraph{Problem statement.}
+The native access control mechanisms of Kubernetes, role-based access
+control (RBAC) and admission control, are simple and fast; however, they
+are not sufficiently rigorous and leave the prevention of
+misconfigurations and conflicts to the administrator. Based on three
+real-world incidents, the authors identify three structural weaknesses:
+fragile image provenance checks, an RBAC model prone to excessive
+permissiveness (it is purely additive and offers no explicit deny), and
+weak isolation between tenants~\cite{sissodiya2025k8s}.
 
-Infrastructure and setup
-- AuthzForce PDP: deployed alongside with the K8S cluster and setup as as external authorizer triggered by admission webhooks
-- Z3 SMT solver: provisioned standalone for offline phase of formal reasoning of policies and invariants compiled into first-order logic predicates (SMT-LIB).
+\paragraph{Proposed approach.}
+The authors propose to reinforce RBAC and admission control with an
+additional, external attribute-based access control (ABAC) layer based on
+XACML~\cite{oasis2013xacml}, whose policies can be formally modeled and
+verified. The ABAC policy acts as a global, system-level guard: it is not
+tied to a specific user or tenant, but is written over attributes and
+applies to all of them. Consequently, if a user- or tenant-specific RBAC
+policy turns out to be too permissive, i.e., misconfigured, a request that
+violates the declared security properties is still blocked by the ABAC
+layer.
 
-Formal background
-- In K8s both the RBAK and Admission policies are written in YAML format. The researchers developed a dedicated Python CLI tool that compiles these YAML policy files into SMT-LIB formal expressions so they can be ingested into the Z3 SMT solver. Let’s denote these compilations as π_RBAC and π_Admission respectively. For each request q = (u, r, a) the result of policy appliance on the request π_RBAC(q) and π_Admission(q) is either “Permit” or “Deny”
-- The XACML policy language ALFA is based on XML. The authors don’t explain this in the paper, but we can assume that either manually or making similar tool they compiled the ABAC policy to another SMT-LIB. Let’s denote it as π_ABAC
-- The security invariant ϕ is a formal expression declaring the system-level safety property that must be enforced. Typical examples are separation of duty, tenant isolation, and "no non-admin holds cluster-admin rights".
+\paragraph{Architecture.}
+The architecture consists of an enforcement part and a verification part
+(\cref{fig:k8s-rbac-abac-architecture}). For enforcement, the AuthzForce
+XACML Policy Decision Point (PDP) is deployed alongside the Kubernetes
+cluster and serves as an external authorizer: a custom validating
+admission webhook intercepts each API request and forwards it to the PDP
+as an XACML request. For verification, the Z3 SMT
+solver~\cite{demoura2008z3} is used offline, before deployment, to reason
+about the policies and the security invariants, both compiled into
+first-order logic predicates expressed in SMT-LIB.
 
-Formal Validation of the security model
-- Having the above security artifacts, The SMT solver is executed to evaluate the following check:
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{k8s-rbac-abac-architecture}
+    \caption[Integrated RBAC--ABAC verification and enforcement
+        architecture]%
+        {Integrated RBAC--ABAC verification and enforcement architecture
+        (reproduced from~\cite[Fig.~5]{sissodiya2025k8s}).}
+    \label{fig:k8s-rbac-abac-architecture}
+\end{figure}
 
-∃q | π_RBAC(q) ∧ π_Admission(q) ∧ π_ABAC(q) ∧ ¬ϕ(q)
+\paragraph{Formal model.}
+In Kubernetes, both RBAC and admission policies are written in YAML. The
+authors developed a dedicated Python command-line tool that compiles
+(synthetic) YAML policy files into SMT-LIB expressions, so that they can
+be processed by Z3. We denote the predicate obtained from the RBAC policy
+by $\pi_{\mathit{RBAC}}$. For each request $q = (u, r, a)$, in which
+user $u$ performs action $a$ on resource $r$, the predicate evaluates to
+either $\mathit{Permit}$ or $\mathit{Deny}$.
 
-If counterexample found, it reveals misconfiguration against the security invariant. As a result, the ABAC policy is patched and π_ABAC recompiled. The verification process may be iterative.
-In outcome we get a set of RBAC, Admission and ABAC policies that in conjunction are proven to hold hermetically against all the declared misconfigurations.
+The ABAC policy is written in XACML. The paper does not detail how the
+XACML policy itself is encoded into SMT-LIB; however, it formalizes the
+ABAC semantics as predicates over user and resource attributes, combined
+under the deny-overrides algorithm, and it shows the ABAC policy as an
+input of the SMT solver (\cref{fig:k8s-rbac-abac-architecture}). We
+denote the resulting predicate by $\pi_{\mathit{ABAC}}$. Since, in the
+proposed architecture, admission decisions are delegated to the ABAC
+layer, $\pi_{\mathit{ABAC}}$ also represents the admission policy.
 
-#TODO add FIGURE 5 from P3 and refer to it
+Finally, the security invariant $\varphi$ is a formal expression of a
+system-level safety property that must be enforced, for example, tenant
+isolation or the requirement that no non-admin user holds cluster-admin
+rights.
+
+\paragraph{Verification.}
+Given these artifacts, the SMT solver checks the satisfiability of the
+following formula:
+\begin{equation}
+    \exists q :\;
+    \pi_{\mathit{RBAC}}(q) = \mathit{Permit} \;\land\;
+    \pi_{\mathit{ABAC}}(q) = \mathit{Permit} \;\land\;
+    \neg\varphi(q).
+    \label{eq:p3-check}
+\end{equation}
+A satisfying assignment, i.e., a counterexample, reveals a
+misconfiguration with respect to the security invariant. In this case,
+the ABAC policy is repaired, $\pi_{\mathit{ABAC}}$ is recompiled, and the
+check is repeated; the verification process may thus be iterative. When
+the formula is unsatisfiable, the conjunction of the RBAC and ABAC
+policies is proven to satisfy the declared security invariants.
